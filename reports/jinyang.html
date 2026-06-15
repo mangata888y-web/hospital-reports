@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>四川省妇幼晋阳院区 · 6月上旬线上数据分析报告（客资攻坚版）</title>
+    <style>body { margin: 0; }</style><style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f4f7fc;
+            color: #1e2f3e;
+            line-height: 1.45;
+        }
+
+        /* 可编辑工具栏 */
+        .edit-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #cfdfed;
+            padding: 10px 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .edit-btn {
+            background: #1f7b8c;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .edit-btn.reset-btn { background: #5a6e7c; }
+        .edit-btn.download-btn { background: #2c6b2f; }
+        .edit-btn:hover { opacity: 0.85; }
+        .edit-status {
+            font-size: 12px;
+            background: #e9f3ea;
+            padding: 4px 14px;
+            border-radius: 30px;
+            color: #2c6b2f;
+        }
+        [contenteditable="true"]:hover {
+            background-color: rgba(255, 245, 210, 0.4);
+            transition: 0.1s;
+        }
+
+        .report-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 24px 56px;
+        }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #1c6d5e 0%, #289b87 100%);
+            color: white;
+            border-radius: 28px;
+            padding: 32px 36px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.08);
+        }
+        .header::after {
+            content: "🏥";
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            font-size: 110px;
+            opacity: 0.1;
+        }
+        .header-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+        }
+        .header-sub {
+            font-size: 14px;
+            opacity: 0.85;
+            margin-bottom: 18px;
+        }
+        .header-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: rgba(255,255,255,0.12);
+            padding: 6px 20px;
+            border-radius: 50px;
+            width: fit-content;
+            font-size: 13px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 40px 0 20px 0;
+            padding-left: 14px;
+            border-left: 5px solid #1f7b8c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .badge {
+            background: #e6f2ef;
+            color: #1f7b8c;
+            font-size: 11px;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 18px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+            border: 1px solid #e2edf2;
+            transition: all 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 22px rgba(0,0,0,0.08);}
+        .kpi-icon { font-size: 28px; margin-bottom: 12px; }
+        .kpi-label { font-size: 13px; color: #547087; margin-bottom: 6px; }
+        .kpi-value { font-size: 32px; font-weight: 800; color: #1a2c3c; line-height: 1.1; }
+        .kpi-value.accent { color: #1f7b8c; }
+        .kpi-value.warning { color: #e05a5a; }
+        .kpi-sub { font-size: 11px; color: #88a0b0; margin-top: 8px; }
+
+        .goal-box {
+            background: #fef7e0;
+            border-left: 6px solid #f3b33d;
+            padding: 16px 22px;
+            border-radius: 20px;
+            margin: 18px 0 22px;
+        }
+        .progress-container {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 12px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #1f7b8c, #289b87);
+            border-radius: 20px;
+            height: 12px;
+            width: 0%;
+        }
+
+        .chart-card, .table-wrapper {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 28px;
+            border: 1px solid #eef2f8;
+        }
+        .daily-bars {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: flex-end;
+            margin: 20px 0;
+        }
+        .bar-day {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+        }
+        .bar-col {
+            background: #cbdae9;
+            border-radius: 8px 8px 4px 4px;
+            height: 4px;
+            min-height: 4px;
+            margin-bottom: 6px;
+            transition: 0.2s;
+        }
+        .bar-col.active { background: linear-gradient(180deg, #289b87, #1f7b8c); }
+        .tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 24px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .tag-manager { background: #e1f3f0; color: #1f7b8c; }
+        .tag-su { background: #fff0e6; color: #c96f0e; }
+        .tag-shop { background: #e9ecf5; color: #3b5b9b; }
+        .tag-xhs { background: #ffeef4; color: #c13584; }
+        .insight-card {
+            background: #fef5e9;
+            border-radius: 20px;
+            padding: 18px 22px;
+            border-left: 5px solid #f3b33d;
+            margin: 20px 0;
+        }
+        .suggest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+            margin: 24px 0;
+        }
+        .suggest-card {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+            border-top: 4px solid #1f7b8c;
+        }
+        .suggest-card h4 { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; gap: 6px; align-items: center; }
+        .suggest-list { list-style: none; }
+        .suggest-list li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #2a4b66;
+        }
+        .suggest-list li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #1f7b8c;
+            font-weight: bold;
+        }
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .day-card {
+            background: #fafdff;
+            border-radius: 16px;
+            padding: 12px 6px;
+            border: 1px solid #e2edf2;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 48px;
+            padding: 24px;
+            border-top: 1px solid #e2e8f0;
+            color: #6c8ba0;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: #f8fbfe;
+            padding: 12px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: #1e5a6e;
+            border-bottom: 1px solid #e2edf2;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eff3f8;
+        }
+        @media (max-width: 700px) {
+            .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-value { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+<div class="edit-toolbar">
+    <div class="edit-status" id="editStatusText" style="background: rgb(230, 247, 230);">📄 已保存的编辑版本</div>
+    <button class="edit-btn">✏️ 开启编辑模式(下载后可用)</button>
+    <button class="edit-btn reset-btn">🔄 重置原始内容</button>
+    <button class="edit-btn download-btn">💾 下载当前版本</button>
+    <span style="font-size: 11px; color:#6c86a3;">提示：点击文字/表格可直接编辑，下载后保留所有修改</span>
+</div>
+
+<div class="report-container" id="reportContainer" contenteditable="false">
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-badge">📊 线上运营攻坚周报 · 客资冲刺版</div>
+        <h1>四川省妇幼晋阳院区 · 6月上旬线上数据分析报告</h1>
+        <div class="header-sub">统计周期：2026年6月1日 — 6月13日 | 聚焦天使医生VIP产检服务</div>
+        <div class="header-meta">
+            <span>🏥 四川省妇幼保健院晋阳院区</span>
+            <span>🎯 本月客资目标：≥30个</span>
+            <span>📅 报告生成：2026-06-13</span>
+        </div>
+    </div>
+
+    <!-- 一、核心指标 -->
+    <div class="section-title">📈 一、核心运营指标 <span class="badge">矩阵活性不足 · 客资缺口极大</span></div>
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-icon">📝</div><div class="kpi-label">总发布作品数</div><div class="kpi-value accent">33</div><div class="kpi-sub">全部为小红书 / 抖音0篇</div></div>
+        <div class="kpi-card"><div class="kpi-icon">▶️</div><div class="kpi-label">总播放量</div><div class="kpi-value">7,057</div><div class="kpi-sub">日均543，曝光薄弱</div></div>
+        <div class="kpi-card"><div class="kpi-icon">💬</div><div class="kpi-label">总评论数</div><div class="kpi-value">186</div><div class="kpi-sub">单篇爆款贡献161条</div></div>
+        <div class="kpi-card"><div class="kpi-icon">❤️</div><div class="kpi-label">点赞+收藏</div><div class="kpi-value">77</div><div class="kpi-sub">点赞42+收藏35</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🎯</div><div class="kpi-label">当前总客资数</div><div class="kpi-value warning">7 <span style="font-size:14px;">/30</span></div><div class="kpi-sub">邓倩4个 + 王欢3个</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⚠️</div><div class="kpi-label">客资缺口</div><div class="kpi-value warning">-23</div><div class="kpi-sub">6月还需完成23个</div></div>
+    </div>
+
+    <!-- 客资目标进度 -->
+    <div class="goal-box">
+        <strong>🎯 本月客资目标 ≥30个 | 当前累计：7个（邓倩4个 + 王欢3个）</strong>
+        <div class="progress-container"><div class="progress-fill" style="width:23.3%;"></div></div>
+        <div style="display: flex; justify-content: space-between; font-size:13px; margin-top:6px;"><span>✅ 已完成 7/30 (23.3%)</span><span>🚩 距离目标还差 <strong style="color:#e05a5a;">23个客资</strong>（必须门店端全力新增）</span></div>
+        <div style="background:#fff0db; border-radius: 14px; padding: 10px 14px; margin-top: 14px; font-size: 13px;">
+            📌 客资来源拆解：目前仅有邓倩（酸奶不吃鱼🐟）贡献4个、王欢（sky）贡献3个，其余11个豆芽上线账号（共13个员工号）客资贡献为0。爆款高互动内容（“有问必答不踩坑”评论161）未做任何私信承接，客资转化漏斗严重断裂。<br>
+            ❗ 剩余23个客资必须依靠全员矩阵+评论区截流+私信转化完成，否则无法达标。
+        </div>
+    </div>
+
+    <!-- 每日走势（根据按天数据） -->
+    <div class="section-title">📅 二、每日数据走势 <span class="badge">断更明显，爆发点过于集中</span></div>
+    <div class="chart-card">
+        <div class="chart-title">📊 每日播放量 &amp; 作品数 (6/1 - 6/13)</div>
+        <div class="daily-bars" id="dailyChart"><div class="bar-day"><div>6/1</div><div class="bar-col active" style="height:14.2873786407767px;"></div><span>283</span><div style="font-size:9px; margin-top:2px;">2篇</div></div><div class="bar-day"><div>6/2</div><div class="bar-col active" style="height:28.22135922330097px;"></div><span>559</span><div style="font-size:9px; margin-top:2px;">3篇</div></div><div class="bar-day"><div>6/3</div><div class="bar-col " style="height:4px;"></div><span>0</span><div style="font-size:9px; margin-top:2px;">0篇</div></div><div class="bar-day"><div>6/4</div><div class="bar-col active" style="height:130px;"></div><span>2575</span><div style="font-size:9px; margin-top:2px;">5篇</div></div><div class="bar-day"><div>6/5</div><div class="bar-col active" style="height:23.172815533980582px;"></div><span>459</span><div style="font-size:9px; margin-top:2px;">1篇</div></div><div class="bar-day"><div>6/6</div><div class="bar-col active" style="height:16.306796116504852px;"></div><span>323</span><div style="font-size:9px; margin-top:2px;">2篇</div></div><div class="bar-day"><div>6/7</div><div class="bar-col active" style="height:18.679611650485434px;"></div><span>370</span><div style="font-size:9px; margin-top:2px;">3篇</div></div><div class="bar-day"><div>6/8</div><div class="bar-col active" style="height:6.411650485436892px;"></div><span>127</span><div style="font-size:9px; margin-top:2px;">3篇</div></div><div class="bar-day"><div>6/9</div><div class="bar-col active" style="height:4px;"></div><span>35</span><div style="font-size:9px; margin-top:2px;">2篇</div></div><div class="bar-day"><div>6/10</div><div class="bar-col active" style="height:62.65242718446601px;"></div><span>1241</span><div style="font-size:9px; margin-top:2px;">2篇</div></div><div class="bar-day"><div>6/11</div><div class="bar-col active" style="height:22.0621359223301px;"></div><span>437</span><div style="font-size:9px; margin-top:2px;">4篇</div></div><div class="bar-day"><div>6/12</div><div class="bar-col active" style="height:24.7378640776699px;"></div><span>490</span><div style="font-size:9px; margin-top:2px;">4篇</div></div><div class="bar-day"><div>6/13</div><div class="bar-col active" style="height:7.976699029126213px;"></div><span>158</span><div style="font-size:9px; margin-top:2px;">2篇</div></div></div>
+        <div style="margin-top: 18px; background: #fef2e8; border-radius: 16px; padding: 12px; font-size: 13px;">
+            🚨 断更严重：6月3日、6月9日等0更新，13天中仅6月4日（5篇）、6月11/12日（各4篇）产能略高，其余日均不足2篇。<br>
+            📉 6月4日“四川省妇幼🔥有问必答不踩坑”单篇播放2162（占总量30.6%），评论161条，几乎贡献全部互动。但评论区无人回复+私信引导，客资流失。
+        </div>
+    </div>
+
+    <!-- 三、账号矩阵 & 客资贡献分析 -->
+    <div class="section-title">👥 三、账号矩阵 &amp; 客资贡献分析 <span class="badge">13个豆芽账号仅6个活跃发文</span></div>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>账号名称</th><th>类型</th><th>平台</th><th>作品数</th><th>总播放</th><th>评论数</th><th>客资贡献(本月)</th><th>状态/核心问题</th></tr></thead>
+            <tbody>
+                <tr style="background:#eefaf7;"><td><strong>四川省富幼.小客服（曾静）</strong></td><td><span class="tag tag-su">素人号</span></td><td><span class="tag tag-xhs">小红书</span></td><td>5</td><td>3,695</td><td>163</td><td>0</td><td>🔥 超级爆款种子号，评论161却无任何私信引导，客资流失最严重</td></tr>
+                <tr><td><strong>酸奶不吃鱼🐟（邓倩）</strong></td><td><span class="tag tag-su">素人号</span></td><td>小红书</td><td>4</td><td>524</td><td>10</td><td class="num" style="color:#1f7b8c; font-weight:700;">4个</td><td>✅ 个人转化能力强，发布待产包、孕晚期内容，适合扩大复制</td></tr>
+                <tr><td><strong>sky（王欢）</strong></td><td><span class="tag tag-su">素人号</span></td><td>小红书</td><td>2</td><td>221</td><td>0</td><td class="num" style="color:#1f7b8c; font-weight:700;">3个</td><td>✅ 有转化能力，但仅2篇，产能需提升</td></tr>
+                <tr><td><strong>yoyo（李舒婷）</strong></td><td><span class="tag tag-su">素人号</span></td><td>小红书</td><td>5</td><td>536</td><td>4</td><td>0</td><td>⚠️ 有“拼团”钩子，但无后续引导，内容杂乱（奶粉/疲惫分享）</td></tr>
+                <tr><td><strong>天使医生(四川晋阳店)</strong></td><td><span class="tag tag-shop">店铺号</span></td><td>小红书</td><td>5</td><td>893</td><td>0</td><td>0</td><td>⚠️ 发布分布指南/VIP值不值，互动为0，无评论区运维</td></tr>
+                <tr><td><strong>重生之门在省妇幼当管家（吴瑶）</strong></td><td><span class="tag tag-manager">管家号</span></td><td>小红书</td><td>3</td><td>694</td><td>0</td><td>0</td><td>⚠️ 孕期知识科普，互动为0，无引导私信</td></tr>
+                <tr><td><strong>成都FU YOU婷婷（顾问号）</strong></td><td>顾问号</td><td>小红书</td><td>5</td><td>238</td><td>0</td><td>0</td><td>⚠️ 纯图文科普，播放低，无钩子</td></tr>
+                <tr><td><strong>比烤冷面还冷的女人</strong></td><td><span class="tag tag-su">素人号</span></td><td>小红书</td><td>1</td><td>220</td><td>9</td><td>0</td><td>⚠️ 胎心监护拼团，评论有咨询但未跟进</td></tr>
+                <tr><td><strong>省FUYOU管家（兰玉）</strong></td><td>管家号</td><td>小红书</td><td>2</td><td>2</td><td>0</td><td>0</td><td>🔴 播放仅1次，内容几乎无曝光，需紧急优化标题</td></tr>
+                <tr><td colspan="8" style="background:#fff3e6;">📌 豆芽上线账号共13个，但仅上述约6个账号有内容产出，其余7个账号（包括萌小花、部分素人）发文量为0或仅1篇，矩阵名存实亡。抖音平台目前没登录，看不到情况。</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="insight-card">
+        🔎 <strong>客资缺口拆解：</strong> 当前门店客资7个全部来自邓倩+王欢，其他11个豆芽员工号（含管家号、顾问号、素人号）客资贡献为0。尤其曾静“有问必答”高互动笔记，评论区161条咨询，缺乏钩子私信入口。想完成剩余23个客资，必须<strong>立刻全员启动+评论区截流+内容统一导向医院孕早期攻略+VIP产检</strong>。
+    </div>
+
+    <!-- 四、爆款内容与可复制洞察 -->
+    <div class="section-title">🔥 四、爆款内容TOP榜 &amp; 可复制经验</div>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>排名</th><th>作品标题</th><th>账号</th><th>播放量</th><th>评论/收藏</th><th>成功归因&amp;可复制点</th></tr></thead>
+            <tbody>
+                <tr style="background:#fef4ea;"><td>🥇1</td><td><strong>四川省妇幼 🔥| 有问必答不踩坑</strong></td><td>四川省富幼.小客服</td><td>2,162</td><td>评论161 / 收藏8</td><td>✅ “有问必答+成都孕妈” 强互动钩子，评论区每问必答可引导私信给资料，进行留资</td></tr>
+                <tr><td>2</td><td><strong>孕期控糖水果吃这些！！！</strong></td><td>四川省富幼.小客服</td><td>1,037</td><td>收藏6 / 点赞4</td><td>📌 控糖干货满足孕妈刚需，结尾可植入VIP营养指导，增加咨询量</td></tr>
+                <tr><td>3</td><td><strong>亲测不踩雷❗️缓解孕吐食物清单</strong></td><td>四川省富幼.小客服</td><td>243</td><td>点赞4 / 收藏2</td><td>📌 痛点选题+清单形式，适合顾问号批量复制</td></tr>
+                <tr><td>4</td><td><strong>四川省妇幼vip待产包</strong></td><td>酸奶不吃鱼🐟（邓倩）</td><td>208</td><td>评论9 / 收藏2</td><td>🏆 邓倩客资4个来源，证明真实待产包/拼团钩子有效，可扩展“VIP产检包”系列</td></tr>
+                <tr><td>5</td><td><strong>胎心监护 四川省妇幼保健院拼团</strong></td><td>比烤冷面还冷的女人</td><td>220</td><td>评论9</td><td>⚠️ 拼团类自带转化，评论区可进行加强引导</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 五、核心问题诊断 -->
+    <div class="section-title">🚨 五、核心问题诊断 <span class="badge">客资达标的致命瓶颈</span></div>
+    <div class="suggest-grid">
+        <div class="suggest-card"><h4>⚠️ 问题1：内容断更+矩阵休眠，产能极度不足</h4><ul class="suggest-list"><li>13天仅33篇作品，豆芽13个账号仅6个活跃，其余7个完全0发文。</li><li>抖音输出有效攻略，利用同城流量</li><li>6月3日/9日等多日零更新，账号权重下滑，推荐量极低。</li></ul></div>
+        <div class="suggest-card"><h4>📉 问题2：高互动内容0运维，客资转化漏斗断裂</h4><ul class="suggest-list"><li>曾静“有问必答”笔记评论161条，可优化引导话术，引导留资给攻略</li><li>所有作品评论区均无主动话术引导：“丝你VIP建档攻略”、“发你产检清单”</li><li>私信回复不及时，未沉淀私域客资。</li></ul></div>
+        <div class="suggest-card"><h4>🎯 问题3：内容偏离VIP核心，无钩子承接</h4><ul class="suggest-list"><li>80%内容未植入“天使医生VIP服务”，孕妈看完无法产生留资动机。</li><li>没有福利钩子（产检流程PDF、VIP对比表），客资转化率趋近于零。</li><li>店铺号/管家号互动为0，未形成品牌信任背书。</li></ul></div>
+    </div>
+
+    <!-- 六、客资冲刺策略+下周作战地图 -->
+    <div class="section-title">🎯 六、客资冲刺策略 + 下周作战地图 <span class="badge">目标：新增23个客资，补齐缺口</span></div>
+    <div class="goal-box" style="background:#e9f7f3;">
+        <strong>🎯 下周核心目标： 门店新增23个客资 → 达成6月总目标30个</strong><br>
+        三大抓手：① 全员矩阵日更（13个豆芽账号每周至少2篇）② 爆款评论区100%截流+私信钩子 ③ 小红书信息差攻略+抖音同步启动。
+    </div>
+    <div class="suggest-grid">
+        <div class="suggest-card"><h4>📕 小红书·信息差+攻略强引流</h4><ul class="suggest-list"><li>选题1：「四川省妇幼孕期vip到生体验」强制挂钩子（私信发对比表）</li><li>选题2：「四川省妇幼建档全流程+避坑指南」文末引导“需要一对一指导的姐妹扣1”</li><li>选题3：「四川省妇幼NT/糖耐通关技巧」评论区回复“发你预约攻略”引导私信</li><li>每账号每周至少2篇，标题必须含“四川省妇幼”“四川省妇幼天使VIP”“建档”等关键词</li></ul></div>
+        <div class="suggest-card"><h4>💬 评论区特工队+私信SOP（捞客资核心）</h4><ul class="suggest-list"><li>指定专人每日定时回复所有高赞笔记评论区（尤其“有问必答”篇），话术：“姐妹，私你了，发你VIP产检服务清单+建档避坑表”</li><li>新发内容发布后1小时内埋引导评论：“已整理四川省妇幼产检时间表，需要的姐妹扣1”</li><li>目标：私信互动量≥150组，转化23个客资</li></ul></div>
+        <div class="suggest-card"><h4>📽️ 抖音破冰·双平台联动</h4><ul class="suggest-list"><li>天使医生店铺号带头在抖音发「四川省妇幼VIP产检一天vlog」，带话题#成都孕妈</li><li>账号同步搬运小红书爆款至抖音，末尾口播“想省心产检的姐妹，评论区tt我”</li><li>抖音素人每周2条孕早期日常，抓住同城推荐流量</li></ul></div>
+        <div class="suggest-card"><h4>✍️ 转化钩子物料+每日复盘</h4><ul class="suggest-list"><li>制作《四川省妇幼VIP产检避坑地图+建档时间表》PDF，统一引导免费领取</li><li>每天可统计互动私信咨询量+新增客资，每日追踪，未完成账号次日加更</li></ul></div>
+    </div>
+
+    <!-- 七、下周全员日更排期表 -->
+    <div class="section-title">📆 七、下周发布计划表 <span class="badge">全员矩阵·日更行动·豆芽13账号全激活</span></div>
+    <div class="chart-card">
+        <div class="chart-title">🚀 6月第3周（6/16 - 6/22） 日均至少3篇，冲刺发布25篇+，抖音首周5条</div>
+        <div class="timeline-grid">
+            <div class="day-card"><strong>周一 6/16</strong><br>📕曾静：VIP建档攻略<br>🍼邓倩：产检包分享<br>🎵王欢抖音：产检vlog</div>
+            <div class="day-card"><strong>周二 6/17</strong><br>📕店铺号：VIP产检值不值<br>🍼yoyo：拼团享优惠<br>🎵管家号抖音：带诊日常</div>
+            <div class="day-card"><strong>周三 6/18</strong><br>📕吴瑶管家：孕早期信号+VIP服务<br>🍼比烤冷面：胎监拼团2.0<br>📕素人号：糖耐技巧</div>
+            <div class="day-card"><strong>周四 6/19</strong><br>📕成都FU YOU婷婷：孕期睡姿<br>🍼萌小花：省妇幼产检体验<br>🎵素人号抖音：孕晚期日常</div>
+            <div class="day-card"><strong>周五 6/20</strong><br>📕兰玉：一人产检也不怕+管家服务<br>🍼酸奶不吃鱼：VIP待产清单<br>📕店铺号：省妇幼nt技巧</div>
+            <div class="day-card"><strong>周六 6/21</strong><br>🍼互动帖：评论送产检流程图<br>📕曾静：控糖食谱+VIP指导</div>
+            <div class="day-card"><strong>周日 6/22</strong><br>📕汇总贴+评论区捞客资<br>🎵抖音总结：VIP产检一周好评集锦</div>
+        </div>
+        <div style="background:#e0f0ec; border-radius: 14px; padding: 14px; margin-top: 20px;">
+            ✅ <strong>硬性指标：</strong>&nbsp;13个豆芽账号每人每周≥2篇；抖音每周至少启动2条视频（店铺号/素人）。<br></div>
+    </div>
+
+    <!-- 八、落地执行清单 -->
+    <div class="section-title">✅ 八、本周行动清单 <span class="badge">主管督查项 · 缺一不可</span></div>
+    <div class="chart-card">
+        <ul class="suggest-list" style="margin-left: 16px;">
+            <li>✔️ <strong>全员启动会（6/14前）</strong>：对齐23个客资缺口，下发下周每人发文指标，强制豆芽账号100%发文。</li>
+            <li>✔️ <strong>评论区抢救行动</strong>：立刻对“有问必答不踩坑”等历史高赞笔记逐一回复私信，看能否挽回客资。</li>
+            <li>✔️ <strong>内容急救包</strong>：8个“四川省妇幼VIP”强相关标题+软广话术模板，发至每个账号运营。</li>
+            <li>✔️ <strong>抖音零突破</strong>：本周内天使医生店铺号与2个素人号发布抖音，主攻同城孕妈标签。</li>
+            <li>✔️ <strong>福利钩子物料</strong>：制作《四川省妇幼产检全流程表+VIP服务清单》PDF，统一回复私信领取。</li>
+            <li>✔️ <strong>日数据看板</strong>：每日统计作品、互动私信量、新增客资</li>
+        </ul>
+    </div>
+
+    <!-- 九、总结与军令状 -->
+    <div class="section-title">📌 九、总结与军令状</div>
+    <div style="background: linear-gradient(135deg, #f0f9f7, #ffffff); border-radius: 24px; padding: 28px;">
+        <p style="font-size: 15px; line-height: 1.7;">四川省妇幼晋阳院区作为区域内重点妇产医院，线上流量潜力巨大，但6月上旬部分日子内容断更、评论区引流效果不好，导致<strong>距离30个客资目标还差23个</strong>。曾静“有问必答”爆款笔记已验证“信息差+互动”的引流能力，邓倩/王欢已验证素人号转化路径。下周开始，<strong>全员必须执行日更+评论区截流</strong>，强制激活13个豆芽账号，所有内容紧扣“四川省妇幼产检痛点+天使医生VIP服务”，每日复盘客资进度。<br><br>
+        <strong>军令状：6月23日前新增23个门店客资，完成总目标30个！</strong>&nbsp;每日追踪发文数量及互动私信量，本报告即为作战地图，全员落地执行，客资缺口必须填平。
+        </p>
+        <div style="margin-top: 20px; background: #fff; border-radius: 20px; padding: 12px 20px; font-size: 13px; color:#1f7b8c;">
+            📎 附录：门店客资明细——邓倩（酸奶不吃鱼）4个、王欢（sky）3个；其余豆芽账号0客资。下周目标：曾静账号转化≥8个，邓倩&amp;王欢再增6个，其余账号合力转化9个，抖音新增2个客资。
+        </div>
+    </div>
+    <div class="footer">
+        京柏医疗 · 天使医生VIP运营中心 | 四川省妇幼晋阳院区专属报告 | 数据周期6.1-6.13 | 可编辑模式: 点击任意文字/表格修改，下载后保留修改内容
+    </div>
+</div>
+
+<script>
+    (function(){
+        const container = document.getElementById('reportContainer');
+        const enableBtn = document.getElementById('enableEditBtn');
+        const resetBtn = document.getElementById('resetReportBtn');
+        const downloadBtn = document.getElementById('downloadReportBtn');
+        const statusSpan = document.getElementById('editStatusText');
+        let originalHTML = '';
+
+        function saveOriginal() {
+            originalHTML = container.innerHTML;
+        }
+
+        function resetToOriginal() {
+            if (originalHTML) {
+                container.innerHTML = originalHTML;
+                saveOriginal();
+                if(container.getAttribute('contenteditable') === 'true') {
+                    container.setAttribute('contenteditable','true');
+                }
+                statusSpan.innerHTML = '📄 已重置为原始内容';
+                statusSpan.style.background = '#e9f3ea';
+                setTimeout(()=>{ if(statusSpan) statusSpan.innerHTML = '📄 已保存的编辑版本'; },1500);
+                buildDailyChart(); // 重建图表
+            } else {
+                location.reload();
+            }
+        }
+
+        function setEditMode(enable) {
+            if(enable) {
+                container.setAttribute('contenteditable','true');
+                statusSpan.innerHTML = '✏️ 编辑模式 (可修改文字/表格)';
+                statusSpan.style.background = '#e6f7e6';
+                enableBtn.textContent = '🔒 关闭编辑模式';
+            } else {
+                container.setAttribute('contenteditable','false');
+                statusSpan.innerHTML = '🔒 只读模式';
+                statusSpan.style.background = '#e9f3ea';
+                enableBtn.textContent = '✏️ 开启编辑模式';
+            }
+        }
+
+        function buildDailyChart() {
+            const dailyData = [
+                {date:"6/1", plays:283, posts:2},{date:"6/2", plays:559, posts:3},{date:"6/3", plays:0, posts:0},
+                {date:"6/4", plays:2575, posts:5},{date:"6/5", plays:459, posts:1},{date:"6/6", plays:323, posts:2},
+                {date:"6/7", plays:370, posts:3},{date:"6/8", plays:127, posts:3},{date:"6/9", plays:35, posts:2},
+                {date:"6/10", plays:1241, posts:2},{date:"6/11", plays:437, posts:4},{date:"6/12", plays:490, posts:4},
+                {date:"6/13", plays:158, posts:2}
+            ];
+            const maxPlay = 2575;
+            const containerDiv = document.querySelector('#dailyChart');
+            if(containerDiv){
+                containerDiv.innerHTML = '';
+                dailyData.forEach(d => {
+                    const heightPercent = (d.plays / maxPlay) * 100;
+                    const barHeight = Math.max(4, (heightPercent / 100) * 130);
+                    const div = document.createElement('div');
+                    div.className = 'bar-day';
+                    div.innerHTML = `<div>${d.date}</div><div class="bar-col ${d.plays > 0 ? 'active' : ''}" style="height:${barHeight}px;"></div><span>${d.plays}</span><div style="font-size:9px; margin-top:2px;">${d.posts}篇</div>`;
+                    containerDiv.appendChild(div);
+                });
+            }
+        }
+
+        function downloadCurrentVersion() {
+            const docClone = document.documentElement.cloneNode(true);
+            const cloneToolbar = docClone.querySelector('.edit-toolbar');
+            if(cloneToolbar) {
+                const cloneEnable = cloneToolbar.querySelector('#enableEditBtn');
+                const cloneReset = cloneToolbar.querySelector('#resetReportBtn');
+                const cloneDownload = cloneToolbar.querySelector('#downloadReportBtn');
+                if(cloneEnable) cloneEnable.outerHTML = '<button class="edit-btn">✏️ 开启编辑模式(下载后可用)</button>';
+                if(cloneReset) cloneReset.outerHTML = '<button class="edit-btn reset-btn">🔄 重置原始内容</button>';
+                if(cloneDownload) cloneDownload.outerHTML = '<button class="edit-btn download-btn">💾 下载当前版本</button>';
+                const cloneStatus = cloneToolbar.querySelector('#editStatusText');
+                if(cloneStatus) cloneStatus.innerHTML = '📄 已保存的编辑版本';
+            }
+            const cloneReport = docClone.querySelector('#reportContainer');
+            if(cloneReport) cloneReport.setAttribute('contenteditable','false');
+            const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([htmlContent], {type: 'text/html'});
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `四川省妇幼晋阳_数据分析报告_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        saveOriginal();
+        setEditMode(false);
+        buildDailyChart();
+
+        enableBtn.addEventListener('click', () => {
+            const isEditable = container.getAttribute('contenteditable') === 'true';
+            setEditMode(!isEditable);
+        });
+        resetBtn.addEventListener('click', () => {
+            if(confirm('重置将恢复原始报告内容，所有修改会丢失。确认重置吗？')) {
+                resetToOriginal();
+            }
+        });
+        downloadBtn.addEventListener('click', () => {
+            downloadCurrentVersion();
+        });
+    })();
+</script>
+
+</body></html>

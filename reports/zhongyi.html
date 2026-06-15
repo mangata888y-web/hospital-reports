@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重医附一本部 · 6月上旬线上数据分析报告（可编辑+可下载）</title>
+    <style>body { margin: 0; }</style><style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+            background: #f5f9fc;
+            color: #1a2c3e;
+            line-height: 1.5;
+        }
+
+        /* 编辑工具栏 */
+        .edit-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #ffffffdd;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #cbd5e1;
+            padding: 10px 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        .edit-btn {
+            background: #1b7e9f;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .edit-btn.reset-btn { background: #5a6e7c; }
+        .edit-btn.download-btn { background: #2c6b2f; }
+        .edit-btn:hover { opacity: 0.85; }
+        .edit-status {
+            font-size: 12px;
+            color: #2c6b2f;
+            background: #e9f3ea;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+        [contenteditable="true"]:hover {
+            background-color: rgba(255, 245, 215, 0.3);
+            transition: 0.1s;
+        }
+
+        .report-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 48px;
+            transition: all 0.1s;
+        }
+
+        /* 头部渐变 */
+        .header {
+            background: linear-gradient(135deg, #0f4c5f 0%, #1f6e8c 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 32px 36px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        .header::after {
+            content: "🏥";
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            font-size: 120px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        .header-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+        .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .header-sub { font-size: 14px; opacity: 0.85; margin-bottom: 20px; }
+        .header-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            background: rgba(255,255,255,0.1);
+            display: inline-flex;
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 36px 0 20px 0;
+            padding-left: 14px;
+            border-left: 5px solid #1b7e9f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title .badge {
+            background: #eef2ff;
+            color: #1b5a7a;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.2s;
+            border: 1px solid #eef2f6;
+        }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 20px rgba(0,0,0,0.08); }
+        .kpi-icon { font-size: 28px; margin-bottom: 12px; }
+        .kpi-label { font-size: 13px; color: #5a6e7c; margin-bottom: 6px; }
+        .kpi-value { font-size: 32px; font-weight: 800; color: #1e2a3e; line-height: 1.1; }
+        .kpi-value.accent { color: #1b7e9f; }
+        .kpi-value.warning { color: #e06c6c; }
+        .kpi-sub { font-size: 11px; color: #8da0b0; margin-top: 8px; }
+
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 28px;
+            border: 1px solid #edf2f7;
+        }
+        .chart-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #234e6e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .progress-container {
+            background: #eef2f6;
+            border-radius: 12px;
+            height: 12px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #1b7e9f, #3ba0c0);
+            border-radius: 12px;
+            height: 12px;
+            width: 0%;
+        }
+        .goal-box {
+            background: #fef9e3;
+            border-left: 6px solid #f4b942;
+            padding: 14px 20px;
+            border-radius: 16px;
+            margin: 16px 0;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background: #f8fafc;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 700;
+            color: #1b5a7a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f4f9;
+            color: #2c3e4e;
+        }
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .tag-xhs { background: #ffeef4; color: #c13584; }
+        .tag-dy { background: #f0f0f0; color: #000; }
+        .tag-advisor { background: #e3f2fd; color: #0b5e7e; }
+        .tag-butler { background: #e8f5e9; color: #2e7d64; }
+        .tag-personal { background: #fff3e0; color: #c45c0e; }
+        .insight-card {
+            background: #fef7e8;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #ffe3b5;
+            margin-bottom: 20px;
+        }
+        .suggest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .suggest-card {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border-top: 4px solid #1b7e9f;
+        }
+        .suggest-card h4 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .suggest-list {
+            list-style: none;
+        }
+        .suggest-list li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #2c4b66;
+        }
+        .suggest-list li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #1b7e9f;
+            font-weight: bold;
+        }
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .day-card {
+            background: #fafcff;
+            border-radius: 16px;
+            padding: 12px 8px;
+            border: 1px solid #e2edf7;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 48px;
+            padding: 24px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #7b8c9e;
+        }
+        @media (max-width: 700px) {
+            .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-value { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+<div class="edit-toolbar">
+    <div class="edit-status" id="editStatusText" style="background: rgb(230, 247, 230);">📄 已保存的编辑版本</div>
+    <button class="edit-btn" style="background:#1b7e9f;">✏️ 开启编辑模式</button>
+    <button class="edit-btn reset-btn">🔄 重置原始内容</button>
+    <button class="edit-btn download-btn">💾 下载当前版本</button>
+    <span style="font-size: 11px; color:#7b8c9e;">提示：开启后可任意修改文字/数据，点击下载保存修改后版本</span>
+</div>
+
+<div class="report-container" id="reportContainer" contenteditable="false">
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-badge">📊 线上运营双周报 · 客资攻坚专版</div>
+        <h1>重医附一本部 · 6月上旬线上数据分析报告</h1>
+        <div class="header-sub">统计周期：2026年6月1日 — 6月13日 | 聚焦VIP产检·天使医生服务获客</div>
+        <div class="header-meta">
+            <span>🏥 重庆医科大学附一院（本部）</span>
+            <span>🎯 本月客资目标：≥50个</span>
+            <span>📅 报告生成：2026-06-13</span>
+        </div>
+    </div>
+
+    <!-- 一、核心KPI + 客资进度 -->
+    <div class="section-title">📈 一、核心运营指标 <span class="badge">KPI &amp; 客资缺口</span></div>
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-icon">🎬</div><div class="kpi-label">总发布作品</div><div class="kpi-value accent">36</div><div class="kpi-sub">抖音21 · 小红书15</div></div>
+        <div class="kpi-card"><div class="kpi-icon">▶️</div><div class="kpi-label">总播放量</div><div class="kpi-value">18,644</div><div class="kpi-sub">平均播放518</div></div>
+        <div class="kpi-card"><div class="kpi-icon">💬</div><div class="kpi-label">总互动(评+赞+藏)</div><div class="kpi-value">140</div><div class="kpi-sub">评论57 · 点赞59 · 收藏24</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🔄</div><div class="kpi-label">总转发数</div><div class="kpi-value">33</div><div class="kpi-sub">内容主动传播低</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🎯</div><div class="kpi-label">当前门店客资</div><div class="kpi-value warning">15 / 50</div><div class="kpi-sub">总部2+店铺号5+蔡颖5+张霞3</div></div>
+        <div class="kpi-card"><div class="kpi-icon">⚠️</div><div class="kpi-label">客资缺口</div><div class="kpi-value warning">-35</div><div class="kpi-sub">需门店新增35个</div></div>
+    </div>
+
+    <div class="goal-box">
+        <strong>🎯 本月客资目标 ≥50个 | 当前累计：15个 (总部2、主管店铺号5、蔡颖顾问5、张霞顾问3)</strong>
+        <div class="progress-container" style="margin-top: 8px;"><div class="progress-fill" style="width: 30%;"></div></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px;">
+            <span>✅ 已完成 15/50 (30%)</span>
+            <span>🚩 冲刺剩余35个客资，顾问个人目标：蔡颖还需5个，张霞还需7个，店铺号需加量</span>
+        </div>
+        <div style="background: #fff0d6; border-radius: 12px; padding: 8px 12px; margin-top: 12px; font-size: 13px;">
+            📌 门店客资来源说明：总部引流2个，主管店铺号5个，蔡颖顾问号5个，张霞顾问号3个。<br>
+            ❗ 豆芽上线账号共7个，但目前仅“张张在重yi附一”“蔡蔡在重yi”“重医附1管家鑫鑫”“元气少女锅德缸”“赴一场星”等账号更新，其余2个素人号0活跃，矩阵生产力严重不足。
+        </div>
+    </div>
+
+    <!-- 二、每日趋势 + 断更警示 -->
+    <div class="section-title">📅 二、每日数据走势 <span class="badge">断更严重，流量波动大</span></div>
+    <div class="chart-card">
+        <div class="chart-title">📊 每日播放量 &amp; 作品数 (6/1 - 6/13)</div>
+        <svg width="100%" height="240" viewBox="0 0 900 240" preserveAspectRatio="none" style="display:block; font-size: 11px;">
+            <line x1="45" y1="30" x2="860" y2="30" stroke="#e9eef3" stroke-width="1"></line>
+            <line x1="45" y1="80" x2="860" y2="80" stroke="#e9eef3" stroke-width="1"></line>
+            <line x1="45" y1="130" x2="860" y2="130" stroke="#e9eef3" stroke-width="1"></line>
+            <line x1="45" y1="180" x2="860" y2="180" stroke="#cbd5e1" stroke-width="1.5"></line>
+            <!-- 折线图数据点 (日期,播放量比例: max 9362 -> 坐标映射) -->
+            <polyline points="70,152 170,34 270,105 370,133 470,156 570,190 670,110 770,115 870,173" fill="none" stroke="#1b7e9f" stroke-width="3" stroke-linecap="round"></polyline>
+            <circle cx="70" cy="152" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="170" cy="34" r="6" fill="#ff9f4a" stroke="#fff" stroke-width="2"></circle>
+            <circle cx="270" cy="105" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="370" cy="133" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="470" cy="156" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="570" cy="190" r="4" fill="#ccc" stroke="#ccc"></circle>
+            <circle cx="670" cy="110" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="770" cy="115" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <circle cx="870" cy="173" r="5" fill="#fff" stroke="#1b7e9f" stroke-width="2.5"></circle>
+            <text x="70" y="145" text-anchor="middle" font-size="10" fill="#5f7f9e">3,677</text>
+            <text x="170" y="25" text-anchor="middle" font-size="11" fill="#e67e22" font-weight="bold">9,362🔥</text>
+            <text x="270" y="95" text-anchor="middle" font-size="10" fill="#5f7f9e">1,131</text>
+            <text x="470" y="146" text-anchor="middle" font-size="10" fill="#5f7f9e">154</text>
+            <text x="670" y="100" text-anchor="middle" font-size="10" fill="#5f7f9e">1,694</text>
+            <text x="770" y="105" text-anchor="middle" font-size="10" fill="#5f7f9e">792</text>
+            <!-- 作品柱子示意 -->
+            <rect x="60" y="200" width="20" height="6" fill="#5f8b9f" rx="2"></rect>
+            <rect x="160" y="188" width="20" height="18" fill="#5f8b9f" rx="2"></rect>
+            <rect x="260" y="200" width="20" height="6" fill="#5f8b9f" rx="2"></rect>
+            <rect x="460" y="200" width="20" height="6" fill="#5f8b9f" rx="2"></rect>
+            <rect x="660" y="194" width="20" height="12" fill="#5f8b9f" rx="2"></rect>
+            <text x="70" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/1</text>
+            <text x="170" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/2</text>
+            <text x="270" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/3</text>
+            <text x="470" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/5</text>
+            <text x="670" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/8</text>
+            <text x="770" y="218" text-anchor="middle" font-size="10" fill="#6c86a3">6/10</text>
+            <text x="870" y="218" text-anchor="middle" font-size="10" fill="#999">6/12</text>
+        </svg>
+        <div style="margin-top: 18px; background: #fff6e5; border-radius: 14px; padding: 12px; font-size: 13px;">
+            🚨 严重断更：6月6日、6月9日作品数为0，6月4/5/11/13日仅1-2篇，账号活跃度不稳定，导致流量峰值骤降。<br>
+            📈 爆款集中在6月2日（9,362播放）主要由“蔡蔡在重yi”排班表及儿科开科内容贡献，爆款单一且无持续追热。
+        </div>
+    </div>
+
+    <!-- 三、矩阵账号表现 + 客资贡献明细 -->
+    <div class="section-title">👥 三、账号矩阵 &amp; 客资贡献明细 <span class="badge">豆芽7号仅3个活跃</span></div>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>账号名称</th><th>标签</th><th>平台</th><th>作品数</th><th>总播放</th><th>总互动(评+赞)</th><th>客资贡献</th><th>状态</th></tr></thead>
+            <tbody>
+                <tr><td><strong>蔡蔡在重yi</strong> (蔡颖)</td><td><span class="tag tag-advisor">顾问号</span></td><td><span class="tag tag-dy">抖音+小红书</span></td><td>12</td><td>10,788</td><td>52</td><td>5</td><td>✅主力，需保持日更</td></tr>
+                <tr><td><strong>张张在重yi附一</strong> (张霞)</td><td><span class="tag tag-advisor">顾问号</span></td><td><span class="tag tag-dy">抖音+小红书</span></td><td>11</td><td>2,263</td><td>12</td><td>3</td><td>⚠️播放弱，内容需升级</td></tr>
+                <tr><td><strong>重医附1管家鑫鑫</strong></td><td><span class="tag tag-butler">管家号</span></td><td><span class="tag tag-xhs">小红书</span></td><td>3</td><td>1,104</td><td>7</td><td>0</td><td>内容量极少，缺VIP引导</td></tr>
+                <tr><td><strong>元气少女锅德缸</strong></td><td><span class="tag tag-personal">素人号</span></td><td><span class="tag tag-xhs">小红书</span></td><td>5</td><td>534</td><td>12</td><td>0（潜在）</td><td>有互动潜力，未植入软广</td></tr>
+                <tr><td><strong>赴一场星</strong></td><td><span class="tag tag-personal">素人号</span></td><td><span class="tag tag-xhs">小红书</span></td><td>6</td><td>100</td><td>6</td><td>0</td><td>低曝光，需调整选题</td></tr>
+                <tr><td><strong>小红薯6A2A948D(张霞)</strong></td><td><span class="tag tag-advisor">顾问号</span></td><td><span class="tag tag-xhs">小红书</span></td><td>4</td><td>1,372</td><td>25</td><td>—</td><td>互动尚可，可复用至抖音</td></tr>
+                <tr><td><strong>主管店铺号 (天使医生店铺)</strong></td><td><span class="tag tag-advisor">店铺号</span></td><td>双平台</td><td>2</td><td>480</td><td>4</td><td>5</td><td>客资主力，内容需加大</td></tr>
+                <tr><td colspan="8">其他2个豆芽上线素人号（未发布任何作品），矩阵名存实亡，0激活。</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="insight-card">
+        🔎 <strong>客资缺口拆解：</strong>门店总目标50，还需35个。蔡颖个人目标10，目前仅5，缺口5；张霞目标10，目前3，缺口7；主管店铺号已完成5，但须继续贡献10个以上；总部无持续供给。必须立刻提升顾问号内容转化率，并强制激活所有豆芽账号。
+    </div>
+
+    <!-- 四、爆款内容TOP榜 -->
+    <div class="section-title">🔥 四、爆款内容TOP榜 &amp; 可复制经验</div>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>排名</th><th>作品标题</th><th>账号</th><th>播放量</th><th>评论+赞</th><th>成功归因</th></tr></thead>
+            <tbody>
+                <tr style="background:#fef4ea;"><td>🥇1</td><td><strong>✨6月产科手术排班新鲜出炉</strong></td><td>蔡蔡在重yi</td><td>4,192</td><td>20</td><td>院内信息差+排班刚需，高收藏/转发，私信问诊潜力强</td></tr>
+                <tr><td>🥈2</td><td><strong>重医附一本部新开儿科✅宝妈福音</strong></td><td>蔡蔡在重yi</td><td>3,481</td><td>7</td><td>政策类利好，家长共鸣，但未植入VIP软广</td></tr>
+                <tr><td>🥉3</td><td><strong>重要通知｜门诊时间变动</strong></td><td>蔡蔡在重yi</td><td>3,465</td><td>8</td><td>时效性通知，抓住临时需求，可提升私信引导</td></tr>
+                <tr><td>4</td><td><strong>重医附一院产科6月手术排班表</strong></td><td>张张在重yi附一</td><td>1,118</td><td>5</td><td>同样排班类，标题比蔡颖弱，末尾无钩子</td></tr>
+                <tr><td>5</td><td><strong>孕期别瞎吃！极简长胎食谱</strong></td><td>蔡蔡在重yi</td><td>924</td><td>33</td><td>干货强，收藏10转发11，饮食焦虑痛点，可加强VIP营养师引导</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 五、核心问题诊断 -->
+    <div class="section-title">🚨 五、核心问题诊断 <span class="badge">客资转化关键瓶颈</span></div>
+    <div class="suggest-grid">
+        <div class="suggest-card"><h4>⚠️ 问题1：断更+活跃账号少，矩阵瘫痪</h4><ul class="suggest-list"><li>13天仅36条作品，日均2.7篇，且集中在2号，6/6、6/9完全无更新。</li><li>豆芽上线7个账号，仅4个有产出，3个素人号0内容，极大浪费曝光机会。</li><li>小红书顾问号大量低播放（1-100），SEO标题缺失。</li></ul></div>
+        <div class="suggest-card"><h4>📉 问题2：VIP软广植入弱，转化漏斗断层</h4><ul class="suggest-list"><li>爆款排班、儿科开科内容均无VIP服务引导，错失客资。</li><li>评论区无专人运维，私信回复不及时，已有点赞收藏未转为客资。</li><li>店铺号与顾问号未评论区没有钩子话术，引流效率低。</li></ul></div>
+        <div class="suggest-card"><h4>🎯 问题3：顾问个人客资差距大，蔡颖完成50%缺口仍大，张霞仅3个</h4><ul class="suggest-list"><li>张霞账号内容播放量偏低（多数低于400），缺少“信息差攻略”。</li><li>素人号“元气少女”有咨询问建档但无人跟进，白白流失。</li><li>无固定评论区钩子（如“丝我领VIP产检清单”）。</li></ul></div>
+    </div>
+
+    <!-- 六、客资冲刺策略 + 下周作战地图 -->
+    <div class="section-title">🎯 六、客资冲刺策略 + 下周作战地图 <span class="badge">目标：新增35个客资（周冲刺5-8个）</span></div>
+    <div class="goal-box" style="background:#eef3fc;">
+        <strong>🎯 下周核心目标：完成新增8个门店客资（蔡颖≥3，张霞≥2，店铺号≥2，素人号≥1），补齐月度缺口</strong><br>
+        策略：① 爆款复制（主任介绍/门诊/攻略）每条必加VIP钩子；② 7个豆芽账号全部启动，每人每周≥2篇；<br>
+        ③ 建立评论区秒回机制+私信领取“VIP产检避坑地图”；④ 孕早期焦虑专题+医生人设系列集中输出。
+    </div>
+    <div class="suggest-grid">
+        <div class="suggest-card"><h4>📕 小红书 · 信息差强钩子攻略</h4><ul class="suggest-list"><li>顾问号选题：「重医附一建档VIP真实对比｜普通&amp;特需&amp;天使医生」</li><li>管家号：「2026重医产检时间轴，附轻松方法」强制钩子领资料</li><li>素人号：「纠结要不要VIP？我算了笔账…」评论区埋意向咨询</li></ul></div>
+        <div class="suggest-card"><h4>💬 素人号·提问式引流</h4><ul class="suggest-list"><li>“元气少女锅德缸”发布：重医附一建档太难了？求过来人经验，安排内部号回复“我当时VIP管家直接搞定”</li><li>“赴一场星”发布：高龄孕妈产检焦虑，管家有没有必要？引导私信</li></ul></div>
+        <div class="suggest-card"><h4>📽️ 抖音矩阵 · 医生/攻略+vlog</h4><ul class="suggest-list"><li>蔡颖：（医生系列+门诊攻略+VIP服务优势），末尾“想了解V/P价mu表，ti我”</li><li>张霞：增加“重医附一产检vlog”，用真实场景打动</li></ul></div>
+        <div class="suggest-card"><h4>✍️ 互动SOP（客资转化核心）</h4><ul class="suggest-list"><li>所有作品发布后1小时内监控评论区，私信引导话术：“fa你V/P产检攻略+主任排班表”</li><li>每日复盘私信量，目标下周私信互动量≥40组，转化8个客资</li></ul></div>
+    </div>
+
+    <!-- 七、下周发布计划（全员矩阵日更） -->
+    <div class="section-title">📆 七、下周发布计划表 <span class="badge">7个豆芽号全部激活·日更2篇以上</span></div>
+    <div class="chart-card">
+        <div class="chart-title">🚀 6月第3周（6/16-6/22）各账号最低发文要求</div>
+        <div class="timeline-grid">
+            <div class="day-card"><strong>周一</strong><br>蔡颖：重医附一VIP建档全流程<br>张霞：重医附一产检停车攻略</div>
+            <div class="day-card"><strong>周二</strong><br>管家鑫鑫：居家问诊真实案例<br>素人1号：建档纠结日记</div>
+            <div class="day-card"><strong>周三</strong><br>蔡颖：6月下半月排班（钩子）<br>店铺号：孕妈好评故事</div>
+            <div class="day-card"><strong>周四</strong><br>张霞：孕期控糖食谱+营养师<br>素人2号：产检不焦虑vlog</div>
+            <div class="day-card"><strong>周五</strong><br>蔡颖：单间视频拍摄<br>管家号：远程胎监干货</div>
+            <div class="day-card"><strong>周六</strong><br>周末话题：孕妈待产包清单领取PDF</div>
+            <div class="day-card"><strong>周日</strong><br>总结帖+福利：私信领“重医产检时间表”</div>
+        </div>
+        <div style="background:#eaf5ea; border-radius: 14px; padding: 12px; margin-top: 20px;">
+            ✅ <strong>硬性指标：</strong> 7个豆芽账号每周发文≥2篇；蔡颖、张霞每周各≥3篇；店铺号每周≥2篇；小红书顾问号必须带关键词“重医附一天使VIP”。<br>
+            🔔 门店每日检查发布数量，每晚22点前汇总私信数，主管监督完成率。
+        </div>
+    </div>
+
+    <!-- 八、可落地执行清单 -->
+    <div class="section-title">✅ 八、本周行动清单 <span class="badge">主管落地督查项</span></div>
+    <div class="chart-card">
+        <ul class="suggest-list" style="margin-left: 16px;">
+            <li>✔️ <strong>紧急复盘会（6/14前）</strong>：对齐客资缺口35个，分解下周每人任务指标。</li>
+            <li>✔️ <strong>内容急救包</strong>：产出10条重医附一“信息差+VIP软广”标题库，下发至每个账号。</li>
+            <li>✔️ <strong>评论区特工队</strong>：蔡颖、张霞轮值负责所有高赞笔记评论区回复+私信跟进，每天上报意向数。</li>
+            <li>✔️ <strong>激活沉睡豆芽号</strong>：强制剩余2个素人号本周至少产出1条“重医附一产检体验”，并做钩子。</li>
+            <li>✔️ <strong>VIP诱饵包</strong>：制作《重医附一VIP产检全程避坑清单》《2026产科热门主任出诊表》PDF，私信领取。</li>
+            <li>✔️ <strong>数据看板</strong>：每日登记作品数、私信量、新增客资，与缺口对标。</li>
+        </ul>
+    </div>
+
+    <!-- 九、总结与军令状 -->
+    <div class="section-title">📌 九、总结与军令状</div>
+    <div style="background: linear-gradient(135deg, #f0f9ff, #eef2fa); border-radius: 24px; padding: 28px;">
+        <p style="font-size: 15px; line-height: 1.7;">重医附一本部线上矩阵已有基础，爆款排班/门诊内容已验证流量价值，但<strong>客资转化率极低，距离本月50个目标还差35个</strong>。核心问题在于账号断更、VIP钩子缺失、素人号闲置。下周必须全员按照作战地图执行，激活7个豆芽账号，所有内容强制附加软广及私信引导，每日复盘互动与客资增量。<br><br>
+        <strong>6月23日前目标：新增15个门店客资，月底前达成总客资50个！</strong> 蔡颖补齐5个至10，张霞补齐7个至10</p>
+        <div style="margin-top: 20px; background: white; border-radius: 20px; padding: 12px 18px; font-size: 13px; color: #1b5a7a;">
+            📎 附录：现有豆芽账号7个——蔡蔡在重yi、张张在重yi附一、重医附1管家鑫鑫、元气少女锅德缸、赴一场星、小红薯6A2A948D、小红薯6A2D0EBE；其中后两个需提升频率。
+        </div>
+    </div>
+    <div class="footer">
+        京柏医疗 · 天使医生VIP运营中心 | 重医附一本部专属报告 | 数据基于2026.6.1-6.13后台导出 | 可编辑模式: 点击文字直接修改，下载保存当前版本
+    </div>
+</div>
+
+<script>
+    (function() {
+        const container = document.getElementById('reportContainer');
+        const enableBtn = document.getElementById('enableEditBtn');
+        const resetBtn = document.getElementById('resetReportBtn');
+        const downloadBtn = document.getElementById('downloadReportBtn');
+        const statusSpan = document.getElementById('editStatusText');
+        let originalHTML = '';
+
+        function saveOriginal() {
+            originalHTML = container.innerHTML;
+        }
+
+        function resetToOriginal() {
+            if (originalHTML) {
+                container.innerHTML = originalHTML;
+                saveOriginal();
+                if (container.getAttribute('contenteditable') === 'true') {
+                    container.setAttribute('contenteditable', 'true');
+                }
+            } else {
+                location.reload();
+            }
+        }
+
+        function setEditMode(enable) {
+            if (enable) {
+                container.setAttribute('contenteditable', 'true');
+                statusSpan.innerHTML = '✏️ 编辑模式 (可修改内容)';
+                statusSpan.style.background = '#e6f7e6';
+                enableBtn.textContent = '🔒 关闭编辑模式';
+            } else {
+                container.setAttribute('contenteditable', 'false');
+                statusSpan.innerHTML = '📄 只读模式，点击开启编辑';
+                statusSpan.style.background = '#e9f3ea';
+                enableBtn.textContent = '✏️ 开启编辑模式';
+            }
+        }
+
+        function downloadCurrentVersion() {
+            const docHtml = document.documentElement.cloneNode(true);
+            const toolbarClone = docHtml.querySelector('.edit-toolbar');
+            if (toolbarClone) {
+                const editClone = toolbarClone.querySelector('#enableEditBtn');
+                const resetClone = toolbarClone.querySelector('#resetReportBtn');
+                const downloadClone = toolbarClone.querySelector('#downloadReportBtn');
+                if (editClone) editClone.outerHTML = '<button class="edit-btn" style="background:#1b7e9f;">✏️ 开启编辑模式</button>';
+                if (resetClone) resetClone.outerHTML = '<button class="edit-btn reset-btn">🔄 重置原始内容</button>';
+                if (downloadClone) downloadClone.outerHTML = '<button class="edit-btn download-btn">💾 下载当前版本</button>';
+                const statusClone = toolbarClone.querySelector('#editStatusText');
+                if (statusClone) statusClone.innerHTML = '📄 已保存的编辑版本';
+            }
+            const reportClone = docHtml.querySelector('#reportContainer');
+            if (reportClone) reportClone.setAttribute('contenteditable', 'false');
+            const htmlContent = '<!DOCTYPE html>\n' + docHtml.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `重医附一_数据分析报告_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        saveOriginal();
+        setEditMode(false);
+        enableBtn.addEventListener('click', () => {
+            const isEditable = container.getAttribute('contenteditable') === 'true';
+            setEditMode(!isEditable);
+        });
+        resetBtn.addEventListener('click', () => {
+            if (confirm('重置将恢复原始内容，所有修改会丢失，确定吗？')) resetToOriginal();
+        });
+        downloadBtn.addEventListener('click', downloadCurrentVersion);
+    })();
+</script>
+
+</body></html>
